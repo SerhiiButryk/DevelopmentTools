@@ -1,6 +1,7 @@
 package lesson11_lambda_collections
 
 import lesson10_lambda_expressions.Person
+import lesson10_lambda_expressions.Person2
 
 /**
  * Lambda functions and collections
@@ -17,14 +18,14 @@ fun main() {
     println("New collection: $newCollection")
 
     // 2. Filter - remove element in collection if true and add element to new collection if false
-    val collection2 = listOf(Person("Tom", 12), Person("John", 23), Person("Mike", 19))
+    val collection2 = listOf(Person2("Tom", 12), Person2("John", 23), Person2("Mike", 19))
 
     // Find Persons which are older than 18 years
     val fullYearsPersons = collection2.filter { person -> person.age >= 18 }
     println("Full years person: $fullYearsPersons")
 
     // 3. all, any, count
-    val collection3 = listOf(Person("Serhii", 19), Person("Oleg", 22), Person("Taras", 29), Person("Mykola", 22))
+    val collection3 = listOf(Person2("Serhii", 19), Person2("Oleg", 22), Person2("Taras", 29), Person2("Mykola", 22))
 
     // true
     println(collection3.all{ it.age < 30 })

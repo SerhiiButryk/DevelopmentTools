@@ -1,5 +1,6 @@
 package concurrency.conditional_variable
 
+import concurrency.GuardedBy
 import concurrency.ThreadSafe
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.thread
@@ -25,8 +26,13 @@ class Queue(size: Int) {
     private val signalBufferIsEmpty = lock.newCondition()
     private val signalBufferIsFull = lock.newCondition()
 
+    @GuardedBy("lock")
     private val buffer = Array(size) { 0 }
+    @GuardedBy("lock")
     private var lastElementPointer: Int = 0
+
+    val size
+        get() = lastElementPointer
 
     fun put(data: Int) {
         lock.withLock {
@@ -77,20 +83,4 @@ class Queue(size: Int) {
 }
 
 fun main() {
-
-    val queue = Queue(10)
-
-    for (i in 0..5) {
-
-        thread {
-            queue.put(Random(19999999).nextInt(20))
-        }
-
-        thread {
-            // Wait some time for other threads to put some data
-            Thread.sleep(10)
-            queue.getHeadAndRemove()
-        }
-    }
-
 }

@@ -37,13 +37,13 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
     // Compose runtime for accessing some compose classes
     implementation("androidx.compose.runtime:runtime:1.9.0")
+
     // Unit Tests
-    implementation 'org.jetbrains.kotlin:kotlin-test'
-    implementation 'org.junit.jupiter:junit-jupiter-api:5.9.0'
-    implementation 'net.jcip:jcip-annotations:1.0'
-    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.9.0'
+    testImplementation 'org.jetbrains.kotlin:kotlin-test'
+    testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
-test {
-    useJUnit()
+tasks.test {
+    useJUnitPlatform()
 }

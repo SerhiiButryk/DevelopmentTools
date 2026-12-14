@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 from ast import arg
+import pathlib
 import subprocess
 import sys
 import inspect
@@ -8,7 +9,7 @@ import os
 import shutil
 from typing import List, Tuple
 from urllib.request import urlretrieve
-from zipfile import ZipFile
+from zipfile import Path, ZipFile
 import ssl
 
 # 
@@ -30,7 +31,6 @@ apktoolVersion = "3.0.3"
 
 jadxExecFileName = "jadx.jar"   
 smaliDecompilerDestFile = "smali_decoder.zip"
-smaliFatJarName = f"smali-{smaliDecompilerVersion}-dev-fat.jar"
 
 def Red(mes: str) -> str:
     return f"\033[91m{mes}\033[00m"
@@ -356,15 +356,22 @@ def confirmAction(message: str) -> bool:
 def downloadSmaliDecompiler() -> bool:
     return downloadFile(f"https://github.com/google/smali/archive/refs/tags/{smaliDecompilerVersion}.zip", smaliDecompilerDestFile)
 
-def buildSmaliFatJar() -> bool:
+def buildSmaliFatJar() -> str | None:
 
-    if os.path.exists(smaliFatJarName):
+    jarName = "smali-*-dev-fat.jar"
+
+    # Match the fat jar file in the current directory
+    currDirectory = pathlib.Path(os.getcwd())
+    matches = currDirectory.glob(jarName)
+    smaliFatJar = next(matches, None)
+
+    if smaliFatJar is not None:
         log(Log.INFO, f"Fat jar is present. Skipping build step.\n")
-        return True
+        return str(smaliFatJar) if smaliFatJar is not None else None
 
     if not os.path.exists(smaliDecompilerDestFile):
         log(Log.ERROR, f"File '{smaliDecompilerDestFile}' does not exist. Cannot build smali fat jar.\n")
-        return False
+        return None
 
     tempDir = "smali-decompiler-temp"
 
@@ -378,17 +385,30 @@ def buildSmaliFatJar() -> bool:
     
     Runner.run("./gradlew smali:fatJar")
 
-    # Copy fat jar
-    shutil.copy(src=f"./smali/build/libs/{smaliFatJarName}", dst="../../")
+    # Match the fat jar file in the build/libs directory
+    libsPath = os.path.join(os.getcwd(), "smali/build/libs")
+    currDirectory = pathlib.Path(libsPath)
+    matches = currDirectory.glob(jarName)
+    smaliFatJar = next(matches, None)
+
+    if smaliFatJar is None:
+        log(Log.ERROR, f"File '{jarName}' is not found.\n")
+        return None
+
+    # Copy fat jar from build/libs to the root directory
+    shutil.copy(src=f"{smaliFatJar}", dst="../../")
 
     os.chdir("../../")
     
     # Clear files
     shutil.rmtree(f"./{tempDir}")
 
-    log(Log.INFO, Blue("Built successfully !!!\n"))
+    # Match the fat jar file in the current directory
+    currDirectory = pathlib.Path(os.getcwd())
+    matches = currDirectory.glob(jarName)
+    smaliFatJar = next(matches, None)
 
-    return True
+    return str(smaliFatJar) if smaliFatJar is not None else None
     
 def downloadJadx() -> bool:
 
@@ -723,7 +743,8 @@ def processSmaliDexCommand(args) -> None:
     if not downloadSmaliDecompiler():
         return    
 
-    if not buildSmaliFatJar():
+    smaliJarPath = buildSmaliFatJar()
+    if smaliJarPath is None:
         return   
 
     outFile = getArgWithValue("-o")    
@@ -735,7 +756,7 @@ def processSmaliDexCommand(args) -> None:
 
     # Full commad example
     # java -jar ./smali-3.0.9-dev-fat.jar assemble -o classes.dex ./output/smali_classes2/    
-    Runner.run(f"java -jar {smaliFatJarName} assemble -o {outFile} {filePath}")
+    Runner.run(f"java -jar {smaliJarPath} assemble -o {outFile} {filePath}")
 
     message = f"Do you want to open '{outFile}' using Jadx ?"
     if confirmAction(message):

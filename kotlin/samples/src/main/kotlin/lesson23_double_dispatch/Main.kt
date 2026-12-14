@@ -1,7 +1,7 @@
-package samples
+package lesson23_double_dispatch
 
 /**
- * Double dispatch in Kotlin
+ * Double dispatch pattern in Kotlin
  * https://www.youtube.com/watch?v=4cUQR7-YV5U
  *
  * A double dispatch is an approach when we select a function or operation

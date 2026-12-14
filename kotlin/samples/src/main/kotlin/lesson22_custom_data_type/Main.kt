@@ -1,4 +1,4 @@
-package samples.custom_number_class
+package lesson22_custom_data_type
 
 /**
  * Custom class which is a wrapper for Int values.

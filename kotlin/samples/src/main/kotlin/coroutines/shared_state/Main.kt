@@ -1,4 +1,4 @@
-package coroutines.sharedstate
+package coroutines.shared_state
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope

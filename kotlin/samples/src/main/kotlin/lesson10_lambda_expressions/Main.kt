@@ -20,29 +20,29 @@ package lesson10_lambda_expressions
  *
  */
 
-data class Person(val name: String, val age: Int)
+data class Person2(val name: String, val age: Int)
 
 fun main() {
 
     /**
      * 1. Find the largest element in the list using lambda.
      */
-    val persons = listOf(Person("John", 29), Person("Tom", 31))
+    val persons = listOf(Person2("John", 29), Person2("Tom", 31))
     println(persons.maxByOrNull { it.age })
 
     /**
      * 2. Print people names using lambda.
      */
-    val names = persons.joinToString (separator = " ",  transform = { p: Person -> p.name })
+    val names = persons.joinToString (separator = " ",  transform = { p: Person2 -> p.name })
     println(names)
     // Lambda function can be moved out of parenthesis
-    val names2 = persons.joinToString (separator = " ") { p: Person -> p.name }
+    val names2 = persons.joinToString (separator = " ") { p: Person2 -> p.name }
     println(names2)
 
     /**
      * 3. Different lambda function declarations.
      */
-    persons.maxByOrNull { p: Person -> p.age } // Type is specified explicitly
+    persons.maxByOrNull { p: Person2 -> p.age } // Type is specified explicitly
     persons.maxByOrNull { p -> p.age } // Type is deduced from the context
     // Using default argument. The 'it' argument is available if lambda function has 1 parameter
     persons.maxByOrNull { it.age }
@@ -78,15 +78,15 @@ fun main() {
     // You can also call a function using run function.
     run(::sayHello)
 
-    fun sendEmail(person: Person, message: String) {/* some code here */}
-    val action = { person: Person, message: String ->
+    fun sendEmail(person: Person2, message: String) {/* some code here */}
+    val action = { person: Person2, message: String ->
         sendEmail(person, message)
     }
     // A reference to local function
     val nextAction = ::sendEmail
 
     // Reference to constructor
-    val createPerson = ::Person
+    val createPerson = ::Person2
     val p = createPerson("Alice", 29)
     println(p)
 }

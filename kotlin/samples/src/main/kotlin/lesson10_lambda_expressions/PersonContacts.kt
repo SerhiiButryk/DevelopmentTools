@@ -1,4 +1,4 @@
-package samples
+package lesson10_lambda_expressions
 
 /**
  * Example of contact filtering program

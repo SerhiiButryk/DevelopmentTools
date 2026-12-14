@@ -1,7 +1,7 @@
 package lesson18_high_order_function
 
 import log
-import samples.Person
+import lesson10_lambda_expressions.Person
 import kotlin.collections.forEach
 import kotlin.collections.remove
 
